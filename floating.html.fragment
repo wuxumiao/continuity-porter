@@ -1,0 +1,257 @@
+<!--
+  Continuity Porter · 悬浮层 DOM 契约 (floating.html.fragment)
+  纯结构片段，供人工审查；运行期由 floating.js 用字符串模板生成同样结构。
+
+  契约约定
+  · 所有 class / id 均为 cpf- 前缀，与 floating.css 一一对应。
+  · 状态类由 floating.js 切换：
+      #cpf-ball          .cpf-dragging / .cpf-open / .cpf-busy
+      #cpf-panel         .cpf-open / .cpf-minimized / .cpf-dragging
+      #cpf-log 行        .cpf-log-line + .cpf-log-ok | .cpf-log-warn | .cpf-log-err
+      #cpf-status        .cpf-status-busy / .cpf-status-ok / .cpf-status-err
+      #cpf-progress      .cpf-running
+      .cpf-profile-row   .cpf-active
+  · 动态渲染区（floating.js 填充）：
+      #cpf-source-char     <option> 列表
+      #cpf-target-book     <option> 列表
+      #cpf-profile-list    .cpf-profile-row 重复项，或单个 .cpf-empty
+      #cpf-preview         由 floating.js 覆写 innerHTML
+      #cpf-log             .cpf-log-line 追加
+      #cpf-badge / #cpf-profile-count / #cpf-status / #cpf-progress-text  纯文本
+  · 与 index.js 的 port_* 控件语义对齐（同一套数据，独立 DOM）：
+      #cpf-source-char ← port_source_char      #cpf-scan      ← port_scan
+      #cpf-chunk       ← port_chunk            #cpf-use-live  ← port_use_live
+      #cpf-write-mode  ← port_write_mode       #cpf-book-name ← port_book_name
+      #cpf-target-book ← port_target_book      #cpf-as-constant ← port_as_constant
+      #cpf-split       ← port_split
+-->
+
+<div class="cpf-scope">
+
+  <!-- ====================================================================
+       悬浮球
+       ==================================================================== -->
+  <button
+    id="cpf-ball"
+    class="cpf-ball"
+    type="button"
+    title="Continuity Porter · 悬浮台"
+    aria-label="Continuity Porter 悬浮台"
+    aria-controls="cpf-panel"
+    aria-expanded="false"
+  >
+    <!-- 微缩"连续体"符号：两段弧以一点接续，表达搬运 / 接续 -->
+    <svg class="cpf-ball-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+      <path d="M9.2 6.6A6.4 6.4 0 1 1 9.2 17.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity="0.9"/>
+      <path d="M14.8 17.4A6.4 6.4 0 1 1 14.8 6.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity="0.55"/>
+      <circle cx="12" cy="12" r="2.1" fill="currentColor"/>
+    </svg>
+  </button>
+
+  <!-- ====================================================================
+       悬浮窗
+       ==================================================================== -->
+  <section
+    id="cpf-panel"
+    class="cpf-panel"
+    role="dialog"
+    aria-labelledby="cpf-title"
+    aria-modal="false"
+    tabindex="-1"
+  >
+
+    <!-- ---------------------------------------------------------------
+         头部
+         --------------------------------------------------------------- -->
+    <header id="cpf-header" class="cpf-header">
+      <h2 id="cpf-title" class="cpf-title">Continuity Porter</h2>
+
+      <span id="cpf-badge" class="cpf-badge cpf-badge-empty" title="档案库条目数">0 档</span>
+
+      <button
+        id="cpf-minimize"
+        class="cpf-hbtn cpf-minimize"
+        type="button"
+        title="最小化（收成窄条）"
+        aria-label="最小化"
+      >
+        <span class="cpf-ico" aria-hidden="true"></span>
+      </button>
+
+      <button
+        id="cpf-close"
+        class="cpf-hbtn cpf-close"
+        type="button"
+        title="关闭（收回到悬浮球）"
+        aria-label="关闭"
+      >
+        <span class="cpf-ico" aria-hidden="true"></span>
+      </button>
+    </header>
+
+    <!-- ---------------------------------------------------------------
+         主体
+         --------------------------------------------------------------- -->
+    <div id="cpf-body" class="cpf-body">
+
+      <!-- ============ ① 立传 ============ -->
+      <section class="cpf-section" aria-labelledby="cpf-sec-1">
+        <h3 id="cpf-sec-1" class="cpf-section-title" data-step="1">立传</h3>
+
+        <div class="cpf-field">
+          <label class="cpf-label" for="cpf-source-char">源角色</label>
+          <select id="cpf-source-char" class="cpf-select cpf-field-grow">
+            <option value="">（载入中…）</option>
+          </select>
+          <button id="cpf-refresh-chars" class="cpf-btn cpf-btn-ghost" type="button" title="刷新角色 / 世界书列表">↻</button>
+        </div>
+
+        <div class="cpf-field">
+          <label class="cpf-label" for="cpf-scan">扫描条数</label>
+          <input id="cpf-scan" class="cpf-input cpf-input-num" type="number" min="50" max="5000" step="50" value="200">
+        </div>
+
+        <div class="cpf-field">
+          <label class="cpf-label" for="cpf-chunk">分块大小</label>
+          <input id="cpf-chunk" class="cpf-input cpf-input-num" type="number" min="10" max="200" step="10" value="60">
+        </div>
+
+        <div class="cpf-field">
+          <span class="cpf-label" aria-hidden="true"></span>
+          <label class="cpf-check" for="cpf-use-live">
+            <input id="cpf-use-live" class="cpf-checkbox" type="checkbox">
+            <span>使用当前聊天实时内容</span>
+          </label>
+        </div>
+
+        <div class="cpf-actions">
+          <button id="cpf-build" class="cpf-btn cpf-btn-primary cpf-btn-block" type="button">📖 开始立传</button>
+        </div>
+      </section>
+
+      <!-- ============ ② 档案库 ============ -->
+      <section class="cpf-section" aria-labelledby="cpf-sec-2">
+        <h3 id="cpf-sec-2" class="cpf-section-title" data-step="2">档案库</h3>
+
+        <!-- 动态列表：.cpf-profile-row 重复；空态用 .cpf-empty -->
+        <div id="cpf-profile-list" class="cpf-profile-list" role="list" aria-label="档案列表">
+          <div class="cpf-empty" role="listitem">
+            <span class="cpf-empty-icon" aria-hidden="true">▤</span>
+            <span class="cpf-empty-text">还没有档案，先在 ① 立传</span>
+          </div>
+        </div>
+
+        <!--
+          单条档案 .cpf-profile-row 的结构样板（floating.js 按此生成）：
+          <div class="cpf-profile-row" role="listitem" data-profile="NAME">
+            <div class="cpf-profile-main">
+              <span class="cpf-profile-name">角色名</span>
+              <span class="cpf-chip cpf-chip-accent">12 条目</span>
+            </div>
+            <div class="cpf-profile-meta">
+              <span class="cpf-meta-time">2026/12/10 01:46</span>
+            </div>
+            <div class="cpf-profile-ops">
+              <button class="cpf-btn cpf-btn-ghost cpf-btn-xs" type="button" data-op="preview">预览</button>
+              <button class="cpf-btn cpf-btn-ghost cpf-btn-xs" type="button" data-op="select">选用</button>
+            </div>
+          </div>
+        -->
+
+        <div class="cpf-actions">
+          <button id="cpf-preview-toggle" class="cpf-btn cpf-btn-ghost" type="button" aria-pressed="false">👁 预览</button>
+          <button id="cpf-export" class="cpf-btn cpf-btn-ghost" type="button">⤓ 导出 JSON</button>
+          <button id="cpf-delete" class="cpf-btn cpf-btn-danger" type="button">🗑 删除</button>
+        </div>
+      </section>
+
+      <!-- ============ ③ 托生 ============ -->
+      <section class="cpf-section" aria-labelledby="cpf-sec-3">
+        <h3 id="cpf-sec-3" class="cpf-section-title" data-step="3">托生</h3>
+
+        <div class="cpf-field">
+          <label class="cpf-label" for="cpf-write-mode">写入方式</label>
+          <select id="cpf-write-mode" class="cpf-select cpf-field-grow">
+            <option value="newBook">新建世界书</option>
+            <option value="existingBook">写入已有世界书</option>
+            <option value="chatBook">写入聊天绑定书</option>
+          </select>
+        </div>
+
+        <div class="cpf-field">
+          <label class="cpf-label" for="cpf-book-name">书名校验</label>
+          <input id="cpf-book-name" class="cpf-input cpf-field-grow" type="text" placeholder="Port · {charName}">
+        </div>
+        <p id="cpf-book-hint" class="cpf-hint">模板里可用 <code class="cpf-chip cpf-chip-dim">{charName}</code>，撞名会自动加编号。</p>
+
+        <div class="cpf-field">
+          <label class="cpf-label" for="cpf-target-book">目标世界书</label>
+          <select id="cpf-target-book" class="cpf-select cpf-field-grow">
+            <option value="">（没有世界书）</option>
+          </select>
+        </div>
+
+        <div class="cpf-field">
+          <span class="cpf-label" aria-hidden="true"></span>
+          <label class="cpf-check" for="cpf-as-constant">
+            <input id="cpf-as-constant" class="cpf-checkbox" type="checkbox">
+            <span>作为常量常驻条目</span>
+          </label>
+        </div>
+
+        <div class="cpf-field">
+          <span class="cpf-label" aria-hidden="true"></span>
+          <label class="cpf-check" for="cpf-split">
+            <input id="cpf-split" class="cpf-checkbox" type="checkbox" checked>
+            <span>按小节拆分条目</span>
+          </label>
+        </div>
+
+        <div class="cpf-actions">
+          <button id="cpf-write" class="cpf-btn cpf-btn-primary cpf-btn-block" type="button">🎭 托生到新卡</button>
+        </div>
+      </section>
+
+      <!-- ============ ④ 输出 ============ -->
+      <section class="cpf-section" aria-labelledby="cpf-sec-4">
+        <h3 id="cpf-sec-4" class="cpf-section-title" data-step="4">输出</h3>
+
+        <!-- 档案预览：floating.js 覆写 innerHTML（.cpf-preview-head / .cpf-preview-sec / .cpf-preview-body） -->
+        <div id="cpf-preview" class="cpf-preview" aria-live="polite">
+          <div class="cpf-empty">
+            <span class="cpf-empty-icon" aria-hidden="true">◫</span>
+            <span class="cpf-empty-text">选一份档案后点「预览」</span>
+          </div>
+        </div>
+
+        <div
+          id="cpf-progress"
+          class="cpf-progress"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <div id="cpf-progress-fill" class="cpf-progress-fill"></div>
+        </div>
+        <div id="cpf-progress-text" class="cpf-progress-text"></div>
+
+        <!-- 日志：追加 .cpf-log-line，三色为 .cpf-log-ok / .cpf-log-warn / .cpf-log-err -->
+        <div id="cpf-log" class="cpf-log" role="log" aria-live="polite" aria-relevant="additions">
+          <span class="cpf-log-line cpf-log-ok">✓ 悬浮台就绪</span>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ---------------------------------------------------------------
+         底部常驻状态条
+         --------------------------------------------------------------- -->
+    <footer id="cpf-footer" class="cpf-footer">
+      <span id="cpf-status" class="cpf-status">待命 · 选择角色后开始立传</span>
+      <span id="cpf-profile-count" class="cpf-profile-count">0 档</span>
+    </footer>
+
+  </section>
+
+</div>

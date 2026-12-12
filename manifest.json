@@ -1,0 +1,14 @@
+{
+    "display_name": "Continuity Porter \u00b7 \u8001\u89d2\u8272\u642c\u8fd0",
+    "loading_order": 200,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "wuxumiao",
+    "version": "1.0.0",
+    "homePage": "https://github.com/wuxumiao/continuity-porter",
+    "hooks": {
+        "activate": "init"
+    }
+}

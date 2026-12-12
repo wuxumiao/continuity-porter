@@ -1,0 +1,1778 @@
+/* ==========================================================================
+   Continuity Porter · 悬浮层视觉核心 (floating.css · 高定美化版)
+   
+   包含 4 大精调主题（黑曜科技 / 幻紫魅影 / 暖阳琥珀 / 极光冰晶）：
+   · 采用毛玻璃拟态（Backdrop-Filter Acrylic）与现代流光边缘
+   · 选项卡（Tabs）分段导航与紧凑卡片排版
+   · 拟物轻动效与无障碍降级
+   · 严格作用域隔离（.cpf-scope / --cpf-*）绝不污染 SillyTavern 全局样式
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. 主题设计系统 (Design Tokens)
+   -------------------------------------------------------------------------- */
+
+.cpf-scope,
+.cpf-panel {
+    /* 基础通用尺寸与动效 */
+    --cpf-ball-size: 54px;
+    --cpf-panel-w: clamp(390px, 36vw, 440px);
+    --cpf-panel-w-min: calc(100vw - 28px);
+    --cpf-panel-h-max: min(82vh, 740px);
+    --cpf-strip-h: 46px;
+
+    --cpf-r-xs: 4px;
+    --cpf-r-sm: 8px;
+    --cpf-r-md: 12px;
+    --cpf-r-lg: 16px;
+    --cpf-r-pill: 999px;
+
+    --cpf-t-fast: 120ms;
+    --cpf-t-base: 220ms;
+    --cpf-t-slow: 360ms;
+    --cpf-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --cpf-ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    --cpf-mono: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'SFMono-Regular', Consolas, Menlo, monospace;
+    --cpf-sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+    font-family: var(--cpf-sans);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   主题 1：黑曜科技 (Obsidian Cyber) —— 默认推荐
+   深邃碳晶底板 + 电光青蓝与翡翠流光 + 极客 HUD 终端
+   ───────────────────────────────────────────────────────────── */
+.cpf-scope,
+.cpf-scope[data-theme="obsidian"],
+.cpf-panel[data-theme="obsidian"] {
+    --cpf-bg-base: #0c1017;
+    --cpf-bg-panel: rgba(13, 17, 24, 0.92);
+    --cpf-bg-card: rgba(22, 29, 42, 0.65);
+    --cpf-bg-card-hover: rgba(30, 41, 60, 0.85);
+    --cpf-bg-input: rgba(16, 22, 33, 0.9);
+    --cpf-bg-input-focus: rgba(20, 28, 44, 0.98);
+    --cpf-bg-log: #080b10;
+
+    --cpf-line: rgba(56, 189, 248, 0.16);
+    --cpf-line-strong: rgba(56, 189, 248, 0.35);
+    --cpf-line-soft: rgba(255, 255, 255, 0.06);
+
+    --cpf-accent: #00f0ff;
+    --cpf-accent-glow: rgba(0, 240, 255, 0.35);
+    --cpf-primary: #0284c7;
+    --cpf-primary-hi: #38bdf8;
+    --cpf-primary-glow: rgba(56, 189, 248, 0.3);
+    --cpf-primary-grad: linear-gradient(135deg, #0284c7 0%, #0ea5e9 50%, #38bdf8 100%);
+
+    --cpf-ok: #10b981;
+    --cpf-ok-glow: rgba(16, 185, 129, 0.35);
+    --cpf-warn: #f59e0b;
+    --cpf-err: #ef4444;
+
+    --cpf-text: #f0f6fc;
+    --cpf-text-dim: #94a3b8;
+    --cpf-text-mute: #64748b;
+    --cpf-text-inv: #ffffff;
+
+    --cpf-ball-grad: radial-gradient(circle at 35% 30%, #1e293b 0%, #0f172a 60%, #020617 100%);
+    --cpf-ball-accent: #00f0ff;
+
+    --cpf-shadow-panel:
+        0 0 0 1px var(--cpf-line),
+        0 1px 0 rgba(255, 255, 255, 0.1) inset,
+        0 24px 60px -12px rgba(0, 0, 0, 0.85),
+        0 8px 24px -6px rgba(0, 240, 255, 0.12);
+
+    --cpf-shadow-btn:
+        0 1px 0 rgba(255, 255, 255, 0.22) inset,
+        0 4px 12px var(--cpf-primary-glow);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   主题 2：幻紫魅影 (Tokyo Violet)
+   夜行霓虹深紫 + 赛博品红粉紫 + 梦幻极光弥散
+   ───────────────────────────────────────────────────────────── */
+.cpf-scope[data-theme="violet"],
+.cpf-panel[data-theme="violet"] {
+    --cpf-bg-base: #0f0919;
+    --cpf-bg-panel: rgba(16, 9, 28, 0.93);
+    --cpf-bg-card: rgba(30, 16, 52, 0.65);
+    --cpf-bg-card-hover: rgba(44, 24, 76, 0.85);
+    --cpf-bg-input: rgba(22, 12, 38, 0.9);
+    --cpf-bg-input-focus: rgba(32, 18, 56, 0.98);
+    --cpf-bg-log: #0a0512;
+
+    --cpf-line: rgba(168, 85, 247, 0.22);
+    --cpf-line-strong: rgba(168, 85, 247, 0.45);
+    --cpf-line-soft: rgba(255, 255, 255, 0.06);
+
+    --cpf-accent: #ec4899;
+    --cpf-accent-glow: rgba(236, 72, 153, 0.35);
+    --cpf-primary: #9333ea;
+    --cpf-primary-hi: #c084fc;
+    --cpf-primary-glow: rgba(168, 85, 247, 0.35);
+    --cpf-primary-grad: linear-gradient(135deg, #9333ea 0%, #a855f7 50%, #ec4899 100%);
+
+    --cpf-ok: #34d399;
+    --cpf-ok-glow: rgba(52, 211, 153, 0.35);
+    --cpf-warn: #fbbf24;
+    --cpf-err: #f43f5e;
+
+    --cpf-text: #fdf4ff;
+    --cpf-text-dim: #d8b4fe;
+    --cpf-text-mute: #9382ab;
+    --cpf-text-inv: #ffffff;
+
+    --cpf-ball-grad: radial-gradient(circle at 35% 30%, #3b1d62 0%, #1c0f33 60%, #0b0416 100%);
+    --cpf-ball-accent: #ec4899;
+
+    --cpf-shadow-panel:
+        0 0 0 1px var(--cpf-line),
+        0 1px 0 rgba(255, 255, 255, 0.12) inset,
+        0 24px 60px -12px rgba(8, 2, 16, 0.9),
+        0 8px 24px -6px rgba(168, 85, 247, 0.18);
+
+    --cpf-shadow-btn:
+        0 1px 0 rgba(255, 255, 255, 0.25) inset,
+        0 4px 14px var(--cpf-primary-glow);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   主题 3：暖阳琥珀 (Warm Amber)
+   旧电台古董档案 + 暖金流光 + 沉稳温润书斋质感
+   ───────────────────────────────────────────────────────────── */
+.cpf-scope[data-theme="amber"],
+.cpf-panel[data-theme="amber"] {
+    --cpf-bg-base: #17130e;
+    --cpf-bg-panel: rgba(24, 20, 16, 0.95);
+    --cpf-bg-card: rgba(38, 31, 24, 0.7);
+    --cpf-bg-card-hover: rgba(52, 42, 32, 0.88);
+    --cpf-bg-input: rgba(28, 22, 17, 0.92);
+    --cpf-bg-input-focus: rgba(38, 30, 22, 0.98);
+    --cpf-bg-log: #110e0a;
+
+    --cpf-line: rgba(245, 158, 11, 0.2);
+    --cpf-line-strong: rgba(245, 158, 11, 0.45);
+    --cpf-line-soft: rgba(245, 158, 11, 0.08);
+
+    --cpf-accent: #f59e0b;
+    --cpf-accent-glow: rgba(245, 158, 11, 0.35);
+    --cpf-primary: #d97706;
+    --cpf-primary-hi: #fbbf24;
+    --cpf-primary-glow: rgba(245, 158, 11, 0.35);
+    --cpf-primary-grad: linear-gradient(135deg, #b45309 0%, #d97706 50%, #f59e0b 100%);
+
+    --cpf-ok: #10b981;
+    --cpf-ok-glow: rgba(16, 185, 129, 0.35);
+    --cpf-warn: #f59e0b;
+    --cpf-err: #ef4444;
+
+    --cpf-text: #fef3c7;
+    --cpf-text-dim: #d4c3a3;
+    --cpf-text-mute: #99876e;
+    --cpf-text-inv: #ffffff;
+
+    --cpf-ball-grad: radial-gradient(circle at 35% 30%, #452e18 0%, #24180c 60%, #110b05 100%);
+    --cpf-ball-accent: #f59e0b;
+
+    --cpf-shadow-panel:
+        0 0 0 1px var(--cpf-line),
+        0 1px 0 rgba(255, 245, 220, 0.12) inset,
+        0 24px 60px -12px rgba(10, 7, 4, 0.92),
+        0 8px 24px -6px rgba(245, 158, 11, 0.15);
+
+    --cpf-shadow-btn:
+        0 1px 0 rgba(255, 255, 255, 0.25) inset,
+        0 4px 12px var(--cpf-primary-glow);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   主题 4：极光冰晶 (Nordic Frost)
+   北欧冰霜磨砂毛玻璃 + 通透天蓝 + 清新高对比度
+   ───────────────────────────────────────────────────────────── */
+.cpf-scope[data-theme="frost"],
+.cpf-panel[data-theme="frost"] {
+    --cpf-bg-base: #0b1118;
+    --cpf-bg-panel: rgba(15, 23, 42, 0.88);
+    --cpf-bg-card: rgba(30, 41, 59, 0.65);
+    --cpf-bg-card-hover: rgba(45, 60, 85, 0.85);
+    --cpf-bg-input: rgba(15, 23, 42, 0.9);
+    --cpf-bg-input-focus: rgba(22, 33, 58, 0.98);
+    --cpf-bg-log: #070d14;
+
+    --cpf-line: rgba(255, 255, 255, 0.15);
+    --cpf-line-strong: rgba(56, 189, 248, 0.4);
+    --cpf-line-soft: rgba(255, 255, 255, 0.07);
+
+    --cpf-accent: #38bdf8;
+    --cpf-accent-glow: rgba(56, 189, 248, 0.35);
+    --cpf-primary: #0284c7;
+    --cpf-primary-hi: #38bdf8;
+    --cpf-primary-glow: rgba(56, 189, 248, 0.3);
+    --cpf-primary-grad: linear-gradient(135deg, #0369a1 0%, #0284c7 50%, #38bdf8 100%);
+
+    --cpf-ok: #2dd4bf;
+    --cpf-ok-glow: rgba(45, 212, 191, 0.35);
+    --cpf-warn: #fbbf24;
+    --cpf-err: #f43f5e;
+
+    --cpf-text: #f8fafc;
+    --cpf-text-dim: #cbd5e1;
+    --cpf-text-mute: #8195af;
+    --cpf-text-inv: #ffffff;
+
+    --cpf-ball-grad: radial-gradient(circle at 35% 30%, #1e3a5f 0%, #0f2038 60%, #06101c 100%);
+    --cpf-ball-accent: #38bdf8;
+
+    --cpf-shadow-panel:
+        0 0 0 1px var(--cpf-line),
+        0 1px 0 rgba(255, 255, 255, 0.2) inset,
+        0 24px 60px -12px rgba(2, 6, 23, 0.85),
+        0 8px 24px -6px rgba(56, 189, 248, 0.15);
+
+    --cpf-shadow-btn:
+        0 1px 0 rgba(255, 255, 255, 0.3) inset,
+        0 4px 12px var(--cpf-primary-glow);
+}
+
+/* --------------------------------------------------------------------------
+   1. 悬浮球 #cpf-ball
+   -------------------------------------------------------------------------- */
+
+.cpf-ball {
+    position: fixed;
+    right: 28px;
+    bottom: 96px;
+    z-index: 999999 !important;
+
+    width: var(--cpf-ball-size);
+    height: var(--cpf-ball-size);
+    border-radius: 50%;
+    border: 1px solid var(--cpf-line-strong);
+    padding: 0;
+    margin: 0;
+    display: grid;
+    place-items: center;
+
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+
+    color: var(--cpf-text-inv);
+    background: var(--cpf-ball-grad);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--cpf-line);
+    outline: none;
+
+    backdrop-filter: blur(12px);
+    transition:
+        transform var(--cpf-t-fast) var(--cpf-ease),
+        box-shadow var(--cpf-t-base) var(--cpf-ease),
+        border-color var(--cpf-t-base) var(--cpf-ease);
+    will-change: transform;
+}
+
+/* 呼吸外光晕 */
+.cpf-ball::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle, var(--cpf-ball-accent) 0%, transparent 70%);
+    opacity: 0.28;
+    filter: blur(6px);
+    animation: cpf-breathe 4.2s var(--cpf-ease) infinite;
+}
+
+/* 旋转外轨环 */
+.cpf-ball .cpf-ball-rings {
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    pointer-events: none;
+    border: 1.5px solid transparent;
+    border-top-color: var(--cpf-ball-accent);
+    border-right-color: var(--cpf-ball-accent);
+    opacity: 0.65;
+    animation: cpf-sweep 8s linear infinite;
+}
+
+.cpf-ball-icon {
+    position: relative;
+    z-index: 1;
+    width: 26px;
+    height: 26px;
+    display: block;
+    pointer-events: none;
+    color: var(--cpf-text);
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+    transition: transform var(--cpf-t-base) var(--cpf-ease);
+}
+
+/* 悬浮球右上角数字胶囊 Badge */
+.cpf-ball-badge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    z-index: 2;
+    pointer-events: none;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: var(--cpf-r-pill);
+    font-family: var(--cpf-mono);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff;
+    background: var(--cpf-primary-grad);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 0 0 1.5px var(--cpf-bg-base);
+}
+
+.cpf-ball-badge.cpf-show {
+    display: flex;
+}
+
+.cpf-ball:hover {
+    transform: scale(1.06);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), 0 0 16px var(--cpf-accent-glow);
+    border-color: var(--cpf-ball-accent);
+}
+
+.cpf-ball:hover .cpf-ball-icon {
+    transform: rotate(25deg);
+}
+
+.cpf-ball:active {
+    cursor: grabbing;
+    transform: scale(0.96);
+}
+
+.cpf-ball.cpf-dragging {
+    cursor: grabbing;
+    transform: scale(0.92);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+
+.cpf-ball.cpf-active {
+    border-color: var(--cpf-ball-accent);
+    box-shadow: 0 0 0 2px var(--cpf-ball-accent), 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+.cpf-ball.cpf-busy .cpf-ball-icon {
+    animation: cpf-icon-pulse 1.2s var(--cpf-ease) infinite;
+    color: var(--cpf-accent);
+}
+
+/* --------------------------------------------------------------------------
+   2. 悬浮窗根容器 #cpf-panel
+   -------------------------------------------------------------------------- */
+
+.cpf-panel {
+    position: fixed;
+    right: 28px;
+    bottom: calc(96px + var(--cpf-ball-size) + 14px);
+    z-index: 999998 !important;
+
+    width: var(--cpf-panel-w);
+    max-width: var(--cpf-panel-w-min);
+    max-height: var(--cpf-panel-h-max);
+
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    box-sizing: border-box;
+
+    font-family: var(--cpf-sans);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--cpf-text);
+
+    background-color: var(--cpf-bg-panel);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border-radius: var(--cpf-r-lg);
+    box-shadow: var(--cpf-shadow-panel);
+
+    transform-origin: 100% 100%;
+    transform: translate3d(0, 14px, 0) scale(0.96);
+    opacity: 0;
+    transition:
+        opacity var(--cpf-t-base) var(--cpf-ease),
+        transform var(--cpf-t-base) var(--cpf-ease);
+}
+
+.cpf-panel.cpf-open {
+    display: flex;
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+}
+
+.cpf-panel.cpf-dragging {
+    transition: none;
+    box-shadow: 0 28px 70px -14px rgba(0, 0, 0, 0.9), 0 0 0 1px var(--cpf-line-strong);
+}
+
+.cpf-panel *,
+.cpf-panel *::before,
+.cpf-panel *::after {
+    box-sizing: border-box;
+}
+
+/* --------------------------------------------------------------------------
+   3. 头部 #cpf-header 与 主题切换菜单
+   -------------------------------------------------------------------------- */
+
+.cpf-header {
+    flex: 0 0 auto;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 46px;
+    padding: 0 12px 0 14px;
+
+    cursor: grab;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 100%);
+    border-bottom: 1px solid var(--cpf-line);
+    border-radius: var(--cpf-r-lg) var(--cpf-r-lg) 0 0;
+}
+
+.cpf-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.cpf-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cpf-ok);
+    box-shadow: 0 0 8px var(--cpf-ok-glow);
+    animation: cpf-rec-blink 3s steps(1, end) infinite;
+}
+
+.cpf-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cpf-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cpf-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 18px;
+    padding: 0 7px;
+    border-radius: var(--cpf-r-pill);
+    font-family: var(--cpf-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--cpf-primary-hi);
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid var(--cpf-line);
+}
+
+.cpf-header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* 头部操作小按钮 */
+.cpf-hbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    padding: 0 8px;
+    cursor: pointer;
+    color: var(--cpf-text-dim);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--cpf-line);
+    border-radius: var(--cpf-r-sm);
+    transition: all var(--cpf-t-fast) var(--cpf-ease);
+}
+
+.cpf-hbtn:hover {
+    color: var(--cpf-text);
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--cpf-line-strong);
+}
+
+.cpf-hbtn:active {
+    transform: scale(0.94);
+}
+
+.cpf-hbtn-theme {
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 0 8px;
+}
+
+.cpf-hbtn-theme .cpf-theme-icon {
+    font-size: 13px;
+}
+
+.cpf-minimize,
+.cpf-close {
+    width: 26px;
+    padding: 0;
+}
+
+.cpf-close:hover {
+    color: #fff;
+    background: var(--cpf-err);
+    border-color: var(--cpf-err);
+}
+
+/* 主题选择浮动菜单 */
+.cpf-theme-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 12px;
+    z-index: 100;
+    width: 220px;
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px;
+    background: var(--cpf-bg-panel);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--cpf-line-strong);
+    border-radius: var(--cpf-r-md);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
+}
+
+.cpf-theme-menu.cpf-show {
+    display: flex;
+    animation: cpf-menu-enter var(--cpf-t-fast) var(--cpf-ease);
+}
+
+.cpf-theme-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: var(--cpf-r-sm);
+    cursor: pointer;
+    transition: background var(--cpf-t-fast) var(--cpf-ease);
+}
+
+.cpf-theme-opt:hover {
+    background: var(--cpf-bg-card-hover);
+}
+
+.cpf-theme-opt.cpf-active {
+    background: var(--cpf-bg-card-hover);
+    border: 1px solid var(--cpf-line-strong);
+}
+
+.cpf-theme-opt-icon {
+    font-size: 18px;
+}
+
+.cpf-theme-opt-info {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.cpf-theme-opt-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--cpf-text);
+}
+
+.cpf-theme-opt-desc {
+    font-size: 10px;
+    color: var(--cpf-text-mute);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* --------------------------------------------------------------------------
+   4. 分段导航条 #cpf-nav
+   -------------------------------------------------------------------------- */
+
+.cpf-nav {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+    padding: 6px 10px;
+    background: rgba(0, 0, 0, 0.15);
+    border-bottom: 1px solid var(--cpf-line-soft);
+}
+
+.cpf-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 30px;
+    padding: 0 4px;
+    font-family: var(--cpf-sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--cpf-text-dim);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--cpf-r-sm);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all var(--cpf-t-fast) var(--cpf-ease);
+}
+
+.cpf-nav-btn:hover {
+    color: var(--cpf-text);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.cpf-nav-btn.cpf-active {
+    color: var(--cpf-text-inv);
+    background: var(--cpf-bg-card-hover);
+    border-color: var(--cpf-line-strong);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.cpf-nav-icon {
+    font-size: 13px;
+}
+
+/* --------------------------------------------------------------------------
+   5. 主体容器 #cpf-body 与 选项卡显隐控制
+   -------------------------------------------------------------------------- */
+
+.cpf-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 12px 14px 14px;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--cpf-line-strong) transparent;
+}
+
+.cpf-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.cpf-body::-webkit-scrollbar-thumb {
+    background: var(--cpf-line-strong);
+    border-radius: var(--cpf-r-pill);
+}
+
+/* 选项卡内容过滤：非激活分区平滑隐藏 */
+.cpf-body.cpf-tab-source .cpf-section:not(.cpf-section-source),
+.cpf-body.cpf-tab-lib .cpf-section:not(.cpf-section-lib),
+.cpf-body.cpf-tab-write .cpf-section:not(.cpf-section-write),
+.cpf-body.cpf-tab-out .cpf-section:not(.cpf-section-out) {
+    display: none !important;
+}
+
+/* 平铺模式全部展示 */
+.cpf-body.cpf-tab-all .cpf-section {
+    display: block !important;
+    margin-bottom: 20px;
+}
+
+/* --------------------------------------------------------------------------
+   6. 业务分区与卡片 .cpf-section
+   -------------------------------------------------------------------------- */
+
+.cpf-section {
+    margin: 0;
+}
+
+.cpf-section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
+    padding-bottom: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--cpf-text-dim);
+    border-bottom: 1px dashed var(--cpf-line);
+}
+
+.cpf-section-title::before {
+    content: attr(data-step);
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: var(--cpf-r-xs);
+    font-family: var(--cpf-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--cpf-primary-grad);
+}
+
+/* 行式字段排版 */
+.cpf-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 10px;
+}
+
+.cpf-field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.cpf-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--cpf-text-dim);
+}
+
+.cpf-input-group {
+    display: flex;
+    gap: 6px;
+}
+
+/* 表单输入框与下拉选择框 */
+.cpf-input,
+.cpf-select {
+    width: 100%;
+    height: 32px;
+    padding: 0 10px;
+    margin: 0;
+    font-family: var(--cpf-sans);
+    font-size: 12.5px;
+    line-height: 30px;
+    color: var(--cpf-text);
+    background-color: var(--cpf-bg-input);
+    border: 1px solid var(--cpf-line);
+    border-radius: var(--cpf-r-sm);
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+    transition: all var(--cpf-t-fast) var(--cpf-ease);
+}
+
+.cpf-input:hover,
+.cpf-select:hover {
+    border-color: var(--cpf-line-strong);
+}
+
+.cpf-input:focus,
+.cpf-select:focus {
+    background-color: var(--cpf-bg-input-focus);
+    border-color: var(--cpf-primary-hi);
+    box-shadow: 0 0 0 3px var(--cpf-primary-glow);
+}
+
+.cpf-input-num {
+    font-family: var(--cpf-mono);
+}
+
+.cpf-select {
+    padding-right: 28px;
+    background-image:
+        linear-gradient(45deg, transparent 50%, var(--cpf-text-dim) 50%),
+        linear-gradient(135deg, var(--cpf-text-dim) 50%, transparent 50%);
+    background-position:
+        calc(100% - 15px) calc(50% - 1px),
+        calc(100% - 10px) calc(50% - 1px);
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    cursor: pointer;
+}
+
+.cpf-select option {
+    background-color: var(--cpf-bg-base);
+    color: var(--cpf-text);
+}
+
+/* 拟物滑动开关 (iOS/Fluent Style Switch) */
+.cpf-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.cpf-switch .cpf-checkbox {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.cpf-slider {
+    position: relative;
+    display: inline-block;
+    width: 34px;
+    height: 18px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border-radius: var(--cpf-r-pill);
+    border: 1px solid var(--cpf-line);
+    transition: all var(--cpf-t-base) var(--cpf-ease);
+}
+
+.cpf-slider::before {
+    content: '';
+    position: absolute;
+    height: 14px;
+    width: 14px;
+    left: 1px;
+    bottom: 1px;
+    background-color: #fff;
+    border-radius: 50%;
+    transition: transform var(--cpf-t-base) var(--cpf-ease-bounce);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.cpf-switch .cpf-checkbox:checked + .cpf-slider {
+    background: var(--cpf-primary-grad);
+    border-color: var(--cpf-primary-hi);
+}
+
+.cpf-switch .cpf-checkbox:checked + .cpf-slider::before {
+    transform: translateX(16px);
+}
+
+.cpf-switch-label {
+    font-size: 12px;
+    color: var(--cpf-text-dim);
+}
+
+/* --------------------------------------------------------------------------
+   6.5 多模块自选卡片与 API 配置面板
+   -------------------------------------------------------------------------- */
+
+.cpf-modules {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 8px 0;
+}
+
+.cpf-module-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--cpf-bg-card);
+    border: 1px solid var(--cpf-line);
+    border-radius: var(--cpf-r-sm);
+    transition: all var(--cpf-t-fast) var(--cpf-ease);
+}
+
+.cpf-module-card:hover {
+    border-color: var(--cpf-line-strong);
+    background: var(--cpf-bg-card-hover);
+}
+
+.cpf-module-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.cpf-bold {
+    font-weight: 600;
+    color: var(--cpf-text);
+}
+
+.cpf-old-banner {
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    border-radius: var(--cpf-r-sm);
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--cpf-text);
+    background: var(--cpf-bg-card);
+    border: 1px solid var(--cpf-line-strong);
+    word-break: break-word;
+}
+
+.cpf-old-banner-ok {
+    border-color: rgba(16, 185, 129, 0.35);
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.1) 0%, var(--cpf-bg-card) 100%);
+}
+
+.cpf-old-banner-warn {
+    border-color: rgba(245, 158, 11, 0.4);
+    background: linear-gradient(90deg, rgba(245, 158, 11, 0.12) 0%, var(--cpf-bg-card) 100%);
+    color: var(--cpf-warn);
+}
+
+.cpf-mini-hint {
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--cpf-text-mute);
+    margin: 2px 0 4px;
+}
+
+.cpf-badge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: var(--cpf-r-pill);
+    font-family: var(--cpf-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.cpf-badge-ok {
+    color: var(--cpf-ok);
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.cpf-badge-muted {
+    color: var(--cpf-text-mute);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--cpf-line);
+}
+
+.cpf-custom-api-box {
+    margin-top: 6px;
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px dashed var(--cpf-line);
+    border-radius: var(--cpf-r-sm);
+}
+
+/* 契合新世界观适配卡片 */
+.cpf-adapt-card {
+    border-color: rgba(56, 189, 248, 0.28);
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.05) 0%, var(--cpf-bg-card) 100%);
+}
+
+.cpf-adapt-sub {
+    margin-top: 4px;
+}
+
+.cpf-mode-pills {
+    display: flex;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 3px;
+    border-radius: var(--cpf-r-sm);
+    border: 1px solid var(--cpf-line);
+}
+
+.cpf-mode-pill {
+    flex: 1 1 0;
+    height: 26px;
+    padding: 0 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--cpf-text-dim);
+    background: transparent;
+    border: none;
+    border-radius: var(--cpf-r-xs);
+    cursor: pointer;
+    white-space: nowrap;
+    text-align: center;
+    transition: all var(--cpf-t-fast) var(--cpf-ease);
+}
+
+.cpf-mode-pill:hover {
+    color: var(--cpf-text);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.cpf-mode-pill.cpf-active {
+    color: var(--cpf-text-inv);
+    background: var(--cpf-bg-card-hover);
+    border: 1px solid var(--cpf-line-strong);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* 抽奖 Gacha 界面 */
+.cpf-gacha-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px dashed var(--cpf-line-strong);
+    border-radius: var(--cpf-r-sm);
+}
+
+.cpf-gacha-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cpf-dice-btn {
+    height: 26px;
+    padding: 0 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--cpf-primary-grad);
+    box-shadow: 0 2px 8px var(--cpf-primary-glow);
+    border: none;
+}
+
+.cpf-dice-anim {
+    animation: cpf-dice-shake 0.4s ease;
+}
+
+.cpf-gacha-tip {
+    font-size: 11px;
+    color: var(--cpf-text-mute);
+}
+
+.cpf-gacha-card {
+    padding: 8px 10px;
+    border-radius: var(--cpf-r-xs);
+    background: var(--cpf-bg-input);
+    border: 1px solid var(--cpf-line);
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--cpf-text);
+    transition: all var(--cpf-t-base) var(--cpf-ease);
+}
+
+.cpf-gacha-spin {
+    animation: cpf-card-pop 0.35s var(--cpf-ease);
+    border-color: var(--cpf-accent);
+    box-shadow: 0 0 12px var(--cpf-accent-glow);
+}
+
+@keyframes cpf-dice-shake {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(-25deg) scale(1.15); }
+    75% { transform: rotate(25deg) scale(1.15); }
+}
+
+@keyframes cpf-card-pop {
+    0% { transform: scale(0.96); opacity: 0.7; }
+    50% { transform: scale(1.02); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* 一键转移 Hero 按钮 */
+.cpf-btn-hero {
+    font-size: 13.5px;
+    letter-spacing: 0.03em;
+    background: var(--cpf-primary-grad);
+    box-shadow: 0 4px 16px var(--cpf-primary-glow), 0 1px 0 rgba(255, 255, 255, 0.3) inset;
+    position: relative;
+    overflow: hidden;
+}
+
+.cpf-btn-hero::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.6s ease;
+}
+
+.cpf-btn-hero:hover::after {
+    left: 150%;
+}
+
+.cpf-btn-hero:hover:not(:disabled) {
+    box-shadow: 0 6px 22px var(--cpf-primary-glow), 0 0 12px var(--cpf-accent-glow);
+    transform: translateY(-1px);
+}
+
+/* --------------------------------------------------------------------------
+   7. 按钮体系 .cpf-btn
+   -------------------------------------------------------------------------- */
+
+.cpf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 14px;
+    font-family: var(--cpf-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    border-radius: var(--cpf-r-sm);
+    border: 1px solid transparent;
+    outline: none;
+    transition: all var(--cpf-t-fast) var(--cpf-ease);
+}
+
+.cpf-btn:active {
+    transform: scale(0.98);
+}
+
+.cpf-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+    filter: grayscale(0.5);
+    transform: none;
+}
+
+.cpf-btn-primary {
+    color: #fff;
+    background: var(--cpf-primary-grad);
+    box-shadow: var(--cpf-shadow-btn);
+}
+
+.cpf-btn-primary:hover:not(:disabled) {
+    filter: brightness(1.1);
+    box-shadow: 0 4px 16px var(--cpf-primary-glow);
+}
+
+.cpf-btn-ghost {
+    color: var(--cpf-text);
+    background: var(--cpf-bg-card);
+    border-color: var(--cpf-line);
+}
+
+.cpf-btn-ghost:hover:not(:disabled) {
+    background: var(--cpf-bg-card-hover);
+    border-color: var(--cpf-line-strong);
+}
+
+.cpf-btn-danger {
+    color: #fff;
+    background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.35);
+}
+
+.cpf-btn-danger:hover:not(:disabled) {
+    filter: brightness(1.12);
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.5);
+}
+
+.cpf-btn-square {
+    width: 32px;
+    padding: 0;
+}
+
+.cpf-btn-block {
+    width: 100%;
+    height: 36px;
+    font-size: 13.5px;
+}
+
+.cpf-btn-mini {
+    height: 20px;
+    padding: 0 6px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--cpf-text-dim);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--cpf-line);
+    border-radius: var(--cpf-r-xs);
+    cursor: pointer;
+    transition: all var(--cpf-t-fast) var(--cpf-ease);
+}
+
+.cpf-btn-mini:hover {
+    color: var(--cpf-text);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.cpf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+/* --------------------------------------------------------------------------
+   8. 档案库列表 #cpf-profile-list
+   -------------------------------------------------------------------------- */
+
+.cpf-profile-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 2px;
+}
+
+.cpf-profile-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--cpf-bg-card);
+    border: 1px solid var(--cpf-line);
+    border-radius: var(--cpf-r-sm);
+    cursor: pointer;
+    transition: all var(--cpf-t-fast) var(--cpf-ease);
+}
+
+.cpf-profile-row:hover {
+    background: var(--cpf-bg-card-hover);
+    border-color: var(--cpf-line-strong);
+    transform: translateY(-1px);
+}
+
+.cpf-profile-row.cpf-selected,
+.cpf-profile-row.cpf-active {
+    background: var(--cpf-bg-card-hover);
+    border-color: var(--cpf-primary-hi);
+    box-shadow: 0 0 0 1px var(--cpf-primary-hi), 0 4px 12px var(--cpf-primary-glow);
+}
+
+.cpf-profile-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.cpf-profile-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--cpf-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cpf-profile-meta {
+    font-family: var(--cpf-mono);
+    font-size: 11px;
+    color: var(--cpf-text-mute);
+    white-space: nowrap;
+}
+
+.cpf-profile-ops {
+    display: flex;
+    gap: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   9. 预览编辑区 #cpf-preview
+   -------------------------------------------------------------------------- */
+
+.cpf-preview {
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 10px;
+    background: var(--cpf-bg-card);
+    border: 1px solid var(--cpf-line);
+    border-radius: var(--cpf-r-md);
+}
+
+.cpf-preview-head {
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--cpf-line-soft);
+}
+
+.cpf-preview-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.cpf-preview-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--cpf-text);
+}
+
+.cpf-preview-sub {
+    font-family: var(--cpf-mono);
+    font-size: 11px;
+    color: var(--cpf-text-mute);
+}
+
+.cpf-preview-secs {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cpf-preview-sec {
+    background: var(--cpf-bg-input);
+    border: 1px solid var(--cpf-line-soft);
+    border-radius: var(--cpf-r-sm);
+    padding: 8px;
+    transition: border-color var(--cpf-t-fast) var(--cpf-ease);
+}
+
+.cpf-preview-sec.cpf-dirty {
+    border-color: var(--cpf-warn);
+}
+
+.cpf-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 11px;
+}
+
+.cpf-section-left,
+.cpf-section-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.cpf-section-tag {
+    font-family: var(--cpf-mono);
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: var(--cpf-r-xs);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--cpf-text-dim);
+}
+
+.cpf-section-label {
+    font-weight: 600;
+    color: var(--cpf-text);
+}
+
+.cpf-section-keys {
+    font-family: var(--cpf-mono);
+    font-size: 10.5px;
+    color: var(--cpf-text-mute);
+}
+
+.cpf-section-count {
+    font-family: var(--cpf-mono);
+    font-size: 10px;
+    color: var(--cpf-primary-hi);
+    padding: 1px 5px;
+    background: rgba(56, 189, 248, 0.1);
+    border-radius: var(--cpf-r-pill);
+}
+
+.cpf-preview-body {
+    width: 100%;
+    font-family: var(--cpf-mono);
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--cpf-text);
+    background: transparent;
+    border: none;
+    outline: none;
+    resize: vertical;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* --------------------------------------------------------------------------
+   10. 进度条 #cpf-progress
+   -------------------------------------------------------------------------- */
+
+.cpf-progress {
+    position: relative;
+    width: 100%;
+    height: 6px;
+    margin-bottom: 6px;
+    overflow: hidden;
+    border-radius: var(--cpf-r-pill);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.cpf-progress-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--cpf-primary-grad);
+    box-shadow: 0 0 10px var(--cpf-primary-glow);
+    transition: width var(--cpf-t-slow) var(--cpf-ease);
+}
+
+.cpf-progress.cpf-running .cpf-progress-fill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.6) 50%, transparent 100%);
+    animation: cpf-progress-sweep 1.2s linear infinite;
+}
+
+.cpf-progress-text {
+    font-family: var(--cpf-mono);
+    font-size: 11px;
+    color: var(--cpf-text-dim);
+    min-height: 16px;
+    margin-bottom: 10px;
+}
+
+/* --------------------------------------------------------------------------
+   11. 终端调试日志 #cpf-log
+   -------------------------------------------------------------------------- */
+
+.cpf-out-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 8px 0 4px;
+}
+
+.cpf-out-tab-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--cpf-text-dim);
+}
+
+.cpf-log {
+    max-height: 150px;
+    overflow-y: auto;
+    padding: 8px 10px;
+    font-family: var(--cpf-mono);
+    font-size: 11px;
+    line-height: 1.6;
+    color: #cbd5e1;
+    background: var(--cpf-bg-log);
+    border: 1px solid var(--cpf-line);
+    border-radius: var(--cpf-r-sm);
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+.cpf-log-line {
+    display: flex;
+    gap: 8px;
+    padding: 1px 0;
+}
+
+.cpf-log-time {
+    color: var(--cpf-text-mute);
+    flex: 0 0 auto;
+}
+
+.cpf-log-ok {
+    color: var(--cpf-ok);
+}
+
+.cpf-log-warn {
+    color: var(--cpf-warn);
+}
+
+.cpf-log-err {
+    color: var(--cpf-err);
+}
+
+.cpf-log-info {
+    color: var(--cpf-primary-hi);
+}
+
+/* --------------------------------------------------------------------------
+   12. 底部常驻栏 #cpf-footer
+   -------------------------------------------------------------------------- */
+
+.cpf-footer {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 32px;
+    padding: 0 14px;
+    background: rgba(0, 0, 0, 0.2);
+    border-top: 1px solid var(--cpf-line-soft);
+    border-radius: 0 0 var(--cpf-r-lg) var(--cpf-r-lg);
+    font-family: var(--cpf-mono);
+    font-size: 11px;
+    color: var(--cpf-text-mute);
+}
+
+.cpf-footer-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.cpf-status-light {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--cpf-ok);
+    box-shadow: 0 0 6px var(--cpf-ok-glow);
+}
+
+.cpf-status.cpf-status-busy ~ .cpf-status-light,
+.cpf-status-busy {
+    color: var(--cpf-warn);
+}
+
+.cpf-footer-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.cpf-hotkey-hint {
+    padding: 1px 5px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: var(--cpf-r-xs);
+    color: var(--cpf-text-dim);
+}
+
+/* --------------------------------------------------------------------------
+   13. 标签与小徽章 .cpf-chip
+   -------------------------------------------------------------------------- */
+
+.cpf-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: var(--cpf-r-xs);
+    font-family: var(--cpf-mono);
+    font-size: 10.5px;
+    line-height: 18px;
+    color: var(--cpf-text-dim);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--cpf-line-soft);
+}
+
+.cpf-chip-accent {
+    color: var(--cpf-primary-hi);
+    background: rgba(56, 189, 248, 0.12);
+    border-color: var(--cpf-line);
+}
+
+.cpf-chip-ok {
+    color: var(--cpf-ok);
+    background: rgba(16, 185, 129, 0.12);
+    border-color: rgba(16, 185, 129, 0.3);
+}
+
+/* --------------------------------------------------------------------------
+   14. 空态提示 .cpf-empty
+   -------------------------------------------------------------------------- */
+
+.cpf-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 24px 16px;
+    text-align: center;
+    border: 1px dashed var(--cpf-line);
+    border-radius: var(--cpf-r-md);
+    background: rgba(0, 0, 0, 0.12);
+}
+
+.cpf-empty-icon {
+    font-size: 24px;
+    color: var(--cpf-text-mute);
+}
+
+.cpf-empty-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--cpf-text);
+}
+
+.cpf-empty-text {
+    font-size: 11.5px;
+    color: var(--cpf-text-mute);
+}
+
+/* --------------------------------------------------------------------------
+   15. 最小化窄条状态 .cpf-minimized
+   -------------------------------------------------------------------------- */
+
+.cpf-panel.cpf-minimized {
+    display: flex;
+    width: min(var(--cpf-panel-w), var(--cpf-panel-w-min));
+    max-height: var(--cpf-strip-h);
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--cpf-line-strong);
+}
+
+.cpf-panel.cpf-minimized .cpf-nav,
+.cpf-panel.cpf-minimized .cpf-body,
+.cpf-panel.cpf-minimized .cpf-footer {
+    display: none !important;
+}
+
+.cpf-panel.cpf-minimized .cpf-header {
+    height: var(--cpf-strip-h);
+    border-bottom: none;
+    border-radius: var(--cpf-r-lg);
+    cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   16. 桥接与隐藏元素
+   -------------------------------------------------------------------------- */
+
+.cpf-bridge {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+}
+
+.cpf-hidden {
+    display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   17. 动效关键帧
+   -------------------------------------------------------------------------- */
+
+@keyframes cpf-breathe {
+    0%, 100% {
+        opacity: 0.2;
+        transform: scale(0.96);
+    }
+    50% {
+        opacity: 0.45;
+        transform: scale(1.06);
+    }
+}
+
+@keyframes cpf-sweep {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes cpf-rec-blink {
+    0%, 60% {
+        opacity: 1;
+    }
+    61%, 100% {
+        opacity: 0.3;
+    }
+}
+
+@keyframes cpf-icon-pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.15);
+    }
+}
+
+@keyframes cpf-progress-sweep {
+    from {
+        transform: translate3d(-100%, 0, 0);
+    }
+    to {
+        transform: translate3d(100%, 0, 0);
+    }
+}
+
+@keyframes cpf-menu-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   18. 移动端与小屏适配
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 600px) {
+    /* 注意：这里**绝对不要**再给 .cpf-panel 加定位/尺寸的 !important。
+       面板现在挂在 #cpf-overlay 全屏遮罩里，由 JS 内联样式统一控制。
+       之前这里的 bottom/top/max-height !important 会把面板顶出屏幕外。 */
+    .cpf-ball {
+        right: 16px !important;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 120px) !important;
+        width: 50px !important;
+        height: 50px !important;
+        z-index: 2147483005 !important;
+    }
+
+    .cpf-nav-label {
+        font-size: 10.5px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cpf-ball,
+    .cpf-ball::before,
+    .cpf-ball .cpf-ball-rings,
+    .cpf-ball-icon,
+    .cpf-panel,
+    .cpf-btn,
+    .cpf-progress-fill {
+        animation: none !important;
+        transition-duration: 1ms !important;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   19. 模态对话框（顶层渲染，免疫祖先 transform / overflow）
+   -------------------------------------------------------------------------- */
+
+.cpf-dialog {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    max-width: 96vw;
+    max-height: 92vh;
+    overflow: visible;
+    margin: auto;
+}
+
+.cpf-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.62);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
+.cpf-dialog .cpf-panel {
+    position: relative;
+    margin: 0;
+    box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.85);
+}
